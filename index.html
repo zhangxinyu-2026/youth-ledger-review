@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>县域青年活动报名审核台账 · 民乐县团委 · 张芯语</title>
+<meta name="description" content="民乐县团委暑期实习复盘：212 份报名材料初审、14 份去重、68 人分级核查清单、61 人确认、56 人签到。含逐人台账、数据透视、Excel 清洗规则与跟进 SOP。">
+<meta name="theme-color" content="#0B0E12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23F0A13C%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial,sans-serif%27 font-weight=%27800%27 font-size=%2714%27 fill=%27%23181a06%27 text-anchor=%27middle%27%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#0B0E12; --panel:#11161C; --panel-2:#151B23; --line:#1F2731; --line-2:#2A3441;
+  --text:#E8EDF3; --text-2:#C3CCD8; --muted:#7E8A99;
+  --accent:#F0A13C; --green:#4FC08D; --blue:#5B8DEF; --pink:#FF5A78; --red:#E2614D;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --sans:"Inter","Noto Sans SC","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select{font-family:inherit;font-size:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#1a1305}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2A3441;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{height:100vh;display:flex;flex-direction:column;min-width:0}
+.topbar{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:#0E1217}
+.brand{display:flex;align-items:center;gap:10px;min-width:max-content}
+.brand-mark{width:28px;height:28px;border-radius:6px;background:var(--accent);color:#1a1305;font-weight:800;display:grid;place-items:center;font-size:12px}
+.brand-txt b{display:block;font-size:14px;font-weight:700;line-height:1.25}
+.brand-txt span{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.tabs{display:flex;height:100%;align-items:stretch;overflow-x:auto;scrollbar-width:none;margin-left:4px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:none;color:var(--muted);padding:0 13px;cursor:pointer;position:relative;white-space:nowrap;font-size:13px}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:var(--text);font-weight:600}
+.tabs button.on::after{content:"";position:absolute;left:13px;right:13px;bottom:-1px;height:2px;background:var(--accent)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ghost-btn{background:transparent;border:1px solid var(--line-2);color:var(--text-2);font-size:12px;padding:4px 10px;border-radius:5px;cursor:pointer;line-height:1.5;display:inline-flex;align-items:center;gap:4px}
+.ghost-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:14px 20px 10px;min-height:0;min-width:0;overflow:auto}
+.view.on{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.card-h{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.card-h h3{margin:0;font-size:13px;font-weight:600;white-space:nowrap}
+.card-h span{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:10.5px;color:var(--muted);margin-top:auto;padding-top:6px;line-height:1.65}
+
+.kpis{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;display:flex;flex-direction:column;gap:1px;min-width:0;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.kpi.g::before{background:var(--green)} .kpi.b::before{background:var(--blue)} .kpi.p::before{background:var(--pink)}
+.k-l{font-size:11px;color:var(--muted)}
+.k-v{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-family:var(--mono)}
+.k-v small{font-size:11px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
+.k-v.am{color:var(--accent)} .k-v.gr{color:var(--green)} .k-v.bl{color:var(--blue)} .k-v.pk{color:var(--pink)}
+.k-s{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ov-mid{flex:1.15 1 0;display:grid;grid-template-columns:1.3fr 1fr 1.15fr;gap:12px;min-height:210px}
+.ov-bot{flex:1 1 0;display:grid;grid-template-columns:1.4fr 1fr;gap:12px;min-height:150px}
+
+.find{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center}
+.find li{display:flex;gap:8px;font-size:12px;color:var(--text-2);line-height:1.6}
+.find li b{flex:0 0 auto;font-family:var(--mono);font-size:10px;color:var(--accent);border:1px solid rgba(240,161,60,.5);border-radius:3px;padding:0 4px;height:16px;line-height:15px;margin-top:2px}
+.find li em{font-style:normal;color:var(--text);font-weight:600}
+.find li .hi{color:var(--accent);font-family:var(--mono);font-weight:600}
+
+/* mini funnel */
+.fn{display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center}
+.fn-row{display:grid;grid-template-columns:86px 1fr 58px;gap:8px;align-items:center}
+.fn-row .l{font-size:11.5px;color:var(--text-2);text-align:right}
+.fn-row .bar{height:22px;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-family:var(--mono);font-size:12.5px;font-weight:600;color:#1a1305;min-width:30px}
+.fn-row .p{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right}
+.fn-gap{font-size:10px;color:var(--muted);padding-left:94px;font-family:var(--mono);margin-top:-4px}
+
+/* hbars */
+.hbars{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
+.hb{display:grid;grid-template-columns:96px 1fr 92px;gap:8px;align-items:center;font-size:11px}
+.hb .n{color:var(--text-2);text-align:right}
+.hb .bg{height:15px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.hb .bg div{height:100%;border-radius:3px;background:linear-gradient(90deg,#F0A13C,#8a5a1c)}
+.hb .v{font-family:var(--mono);color:var(--text-2);text-align:right}
+
+/* level split card */
+.lv-split{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center}
+.lv-row{display:flex;align-items:center;gap:10px}
+.lv-row .nm{flex:0 0 88px;font-size:11.5px;color:var(--text-2)}
+.lv-row .bar{flex:1;height:16px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.lv-row .bar div{height:100%;border-radius:3px}
+.lv-row .v{flex:0 0 112px;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--text);white-space:nowrap}
+
+/* toolbar & grid */
+.toolbar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.toolbar select,.toolbar input{background:var(--panel);border:1px solid var(--line-2);border-radius:5px;color:var(--text);padding:5px 9px;outline:none}
+.toolbar select{min-width:104px}
+.toolbar input{min-width:150px}
+.toolbar .lbl{font-size:11px;color:var(--muted)}
+.tool-count{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto}
+.tbl-wrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table.grid{width:100%;border-collapse:collapse;font-size:12px}
+table.grid th{position:sticky;top:0;background:#0F141A;text-align:left;font-weight:600;font-size:11px;color:var(--text-2);padding:8px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap;cursor:pointer;user-select:none;z-index:2}
+table.grid th i{display:block;font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted);font-weight:400}
+table.grid th.sorted{color:var(--accent)}
+table.grid td{padding:6px 9px;border-bottom:1px solid var(--line);color:var(--text-2);white-space:nowrap}
+table.grid tbody tr:hover td{background:rgba(255,255,255,.025)}
+table.grid tfoot td{position:sticky;bottom:0;background:#0F141A;border-top:1px solid var(--line-2);border-bottom:none;color:var(--text);font-weight:600;font-family:var(--mono);font-size:12px;z-index:1}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:12px}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10.5px;border:1px solid var(--line-2);line-height:1.55}
+.pill.ok{color:var(--green);border-color:rgba(79,192,141,.45);background:rgba(79,192,141,.08)}
+.pill.wait{color:var(--accent);border-color:rgba(240,161,60,.45);background:rgba(240,161,60,.08)}
+.pill.drop{color:var(--muted);border-color:var(--line-2);background:rgba(126,138,153,.08)}
+.pill.a{color:var(--pink);border-color:rgba(255,90,120,.45);background:rgba(255,90,120,.08)}
+.pill.b{color:var(--blue);border-color:rgba(91,141,239,.45);background:rgba(91,141,239,.08)}
+.pill.c{color:var(--muted);border-color:var(--line-2)}
+
+/* pivot */
+.pv-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:none;color:var(--muted);padding:5px 12px;cursor:pointer;font-size:12px;border-right:1px solid var(--line-2)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:rgba(240,161,60,.14);color:var(--accent);font-weight:600}
+.pv-grid{flex:1;display:grid;grid-template-columns:1.55fr 1fr;gap:12px;min-height:0}
+table.pivot{width:100%;border-collapse:collapse;font-size:12px}
+table.pivot th{background:#0F141A;padding:8px 10px;text-align:right;font-size:11px;color:var(--text-2);border-bottom:1px solid var(--line-2);white-space:nowrap;font-weight:600}
+table.pivot th:first-child{text-align:left}
+table.pivot td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:12px;color:var(--text-2);white-space:nowrap}
+table.pivot td:first-child{text-align:left;font-family:var(--sans);color:var(--text);font-weight:500}
+table.pivot tr.total td{color:var(--accent);font-weight:600;border-top:1px solid var(--line-2);background:rgba(240,161,60,.05)}
+table.pivot td.hl{color:var(--text);font-weight:600}
+.matrix{width:100%;border-collapse:separate;border-spacing:3px;font-size:11px}
+.matrix th{font-size:10.5px;color:var(--muted);font-weight:500;padding:3px;text-align:center}
+.matrix th.rw{text-align:left;white-space:nowrap;color:var(--text-2)}
+.matrix td{text-align:center;padding:14px 6px;font-size:12.5px;border-radius:4px;font-family:var(--mono);color:var(--text);font-weight:600}
+
+/* SOP */
+.sop-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.sop-card{overflow:auto}
+.klist{margin:0;padding-left:16px;font-size:12.5px;color:var(--text-2);line-height:2.05}
+.klist li::marker{color:var(--accent)}
+.klist b{color:var(--text)}
+.klist code{font-family:var(--mono);font-size:10.5px;color:var(--text);background:var(--panel-2);padding:1px 5px;border-radius:3px}
+.tl{display:flex;flex-direction:column;gap:0;flex:1;justify-content:center}
+.tl-row{display:grid;grid-template-columns:24px 1fr;gap:9px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:12px;color:var(--text-2)}
+.tl-row:last-child{border-bottom:none}
+.tl-row b{width:22px;height:22px;border-radius:50%;background:rgba(240,161,60,.16);color:var(--accent);font-family:var(--mono);font-size:11px;display:grid;place-items:center;font-weight:600}
+.tl-row em{font-style:normal;color:var(--text);font-weight:600}
+.rtext{white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--text-2);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:9px 11px;flex:1;overflow:auto}
+.copy-btn{align-self:flex-start;margin-top:6px}
+@media (max-width:1100px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .ov-mid,.ov-bot,.pv-grid,.sop-grid{grid-template-columns:1fr;grid-template-rows:none}
+  body{overflow:auto}.app{height:auto;min-height:100vh}.view{position:static;display:none}.view.on{display:flex}.tbl-wrap{max-height:60vh}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">ZX</span><div class="brand-txt"><b>县域青年活动报名审核台账</b><span>甘肃省民乐县团委 · 团委办公室 · 2025.07–08</span></div></div>
+    <nav class="tabs" id="tabs" aria-label="页面导航">
+      <button type="button" data-view="overview" class="on">总览</button>
+      <button type="button" data-view="data">68 人台账</button>
+      <button type="button" data-view="pivot">数据透视</button>
+      <button type="button" data-view="sop">审核 SOP</button>
+    </nav>
+    <div class="top-right"><a class="ghost-btn" href="https://zhangxinyu-2026.github.io/">← 作品集</a><span>截至 2025-08</span></div>
+  </header>
+
+  <main class="main">
+    <!-- ===== 总览 ===== -->
+    <section class="view on" id="view-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="ov-mid">
+        <div class="card">
+          <div class="card-h"><h3>报名审核全流程</h3><span>212 份 → 68 人清单 → 56 人签到</span></div>
+          <div class="fn" id="funnel"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>材料缺口类型</h3><span>68 人清单 · 按缺口归类</span></div>
+          <div class="hbars" id="gapBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>68 人乡镇分布</h3><span>覆盖全县 10 个乡镇</span></div>
+          <div class="hbars" id="townBars"></div>
+        </div>
+      </div>
+      <div class="ov-bot">
+        <div class="card">
+          <div class="card-h"><h3>关键发现</h3><span>从台账到动作</span></div>
+          <ul class="find" id="findings"></ul>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>分级核查清单</h3><span>A / B / C 三级 · 确认状态</span></div>
+          <div class="lv-split" id="lvSplit"></div>
+        </div>
+      </div>
+      <div class="note">口径：报名材料＝活动报名表 / 简历等电子与纸质材料；去重＝同一手机号重复提交保留最新一份；待补充清单＝初审缺项需二次核验的 68 人；确认＝补齐材料并回复确认参加；签到＝活动当天现场签到。数据为实习期工作台账的脱敏重建版（按 200+ 份材料 / 68 人清单 / 1 场活动的实际总量校准），姓名均为「姓 + *」。</div>
+    </section>
+
+    <!-- ===== 68 人台账 ===== -->
+    <section class="view" id="view-data">
+      <div class="toolbar">
+        <span class="lbl">乡镇</span><select id="fT"><option value="">全部</option></select>
+        <span class="lbl">缺口</span><select id="fG"><option value="">全部</option></select>
+        <span class="lbl">状态</span><select id="fS"><option value="">全部</option></select>
+        <input type="text" id="q" placeholder="搜姓名 / 类别 / 分级…">
+        <button type="button" class="ghost-btn" id="resetBtn">重置</button>
+        <span class="tool-count" id="cnt"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="grid" id="ledTbl">
+          <thead><tr id="ledHead"></tr></thead>
+          <tbody id="ledBody"></tbody>
+          <tfoot id="ledFoot"></tfoot>
+        </table>
+      </div>
+      <div class="note">点击表头排序；姓名已做脱敏（姓 + *）。「跟进次数」＝电话 / 微信联系次数，含未接通；「签到 / 分组」为活动当天现场记录。</div>
+    </section>
+
+    <!-- ===== 数据透视 ===== -->
+    <section class="view" id="view-pivot">
+      <div class="pv-bar">
+        <span class="lbl" style="font-size:11px;color:var(--muted)">行维度</span>
+        <div class="seg" id="pvSeg">
+          <button type="button" data-dim="town" class="on">乡镇</button>
+          <button type="button" data-dim="cat">报名类别</button>
+          <button type="button" data-dim="gap">材料缺口</button>
+        </div>
+        <span class="tool-count">行列均按 68 人台账实时汇总</span>
+      </div>
+      <div class="pv-grid">
+        <div class="card"><div class="card-h"><h3>透视汇总</h3><span id="pvTitle">行：乡镇</span></div><div style="flex:1;overflow:auto"><table class="pivot" id="pvTbl"></table></div></div>
+        <div class="card"><div class="card-h"><h3>交叉矩阵：分级 × 状态</h3><span>单位：人</span></div><div style="flex:1;display:flex;align-items:center"><div style="width:100%" id="crossWrap"></div></div></div>
+      </div>
+      <div class="note">透视口径：确认率＝已确认 ÷ 人数；签到率＝签到 ÷ 人数；平均跟进＝跟进次数合计 ÷ 人数。</div>
+    </section>
+
+    <!-- ===== 审核 SOP ===== -->
+    <section class="view" id="view-sop">
+      <div class="sop-grid">
+        <div class="card sop-card">
+          <div class="card-h"><h3>报名审核 4 步流程</h3><span>从收表到签到分组</span></div>
+          <div class="tl">
+            <div class="tl-row"><b>01</b><div><em>收表登记</em>：按报名渠道编号，字段：序号 / 姓名 / 乡镇 / 类别 / 联系方式 / 提交时间。</div></div>
+            <div class="tl-row"><b>02</b><div><em>清洗去重</em>：同一手机号保留最新一份（剔除 14 份重复），统一日期与手机号格式。</div></div>
+            <div class="tl-row"><b>03</b><div><em>缺项标记</em>：按 5 类材料缺口打标，生成 68 人待补充清单，分 A / B / C 三级。</div></div>
+            <div class="tl-row"><b>04</b><div><em>跟进确认</em>：电话 + 微信逐人跟进（均 2.8 次），补齐后确认 61 人，活动当天签到分组 56 人。</div></div>
+          </div>
+        </div>
+        <div class="card sop-card">
+          <div class="card-h"><h3>Excel 清洗与台账规则</h3><span>让 200+ 条材料可筛、可查、可汇总</span></div>
+          <ul class="klist">
+            <li><b>去重：</b>按手机号用「条件格式 → 重复值」标红，人工核对后删除 14 条重复报名。</li>
+            <li><b>格式统一：</b>日期统一 <code>yyyy-mm-dd</code>；手机号用 <code>=LEN()=11</code> 校验；乡镇名称做数据验证下拉，避免错字。</li>
+            <li><b>缺项标记：</b>5 类材料用 1 / 0 列打标，<code>=IF(SUM()&gt;0,"待补充","齐全")</code> 自动生成状态列。</li>
+            <li><b>分级规则：</b>A 优先复核＝缺口 1 项且报名早；B 常规跟进＝缺口 1–2 项；C 候补关注＝缺口 2 项以上或信息不全。</li>
+            <li><b>动态更新：</b>每日 18:00 前更新台账，跟进后在「状态 / 跟进次数」列回填，周维度用透视表看各乡镇确认率。</li>
+          </ul>
+        </div>
+        <div class="card sop-card">
+          <div class="card-h"><h3>跟进话术</h3><span>可直接复制</span></div>
+          <div class="rtext" id="script">① 首次补充：「同学你好，这里是民乐县团委暑期活动报名组～你的报名材料还差<材料名称>，今天 18:00 前补发到原报名邮箱就可以，我这边帮你备注优先审核。」
+② 二次提醒：「同学你好，你的材料还差<材料名称>，明天中午 12:00 截止；如果确认参加请回复 1，放弃也麻烦回复 2，方便我们把名额留给其他同学。」
+③ 确认签到：「同学你好，你已确认参加本周活动，签到时间 / 集合地点为<时间 / 地点>，到场后到第<组号>组签到找<负责人>即可。」</div>
+          <button type="button" class="ghost-btn copy-btn" data-copy="script">复制话术</button>
+        </div>
+        <div class="card sop-card">
+          <div class="card-h"><h3>口径说明与隐私</h3><span>数据边界</span></div>
+          <ul class="klist">
+            <li><b>总量来自实际实习：</b>初审 200+ 份报名材料、68 人分级核查清单、1 场青年活动全流程；本页按这些总量校准出 68 条脱敏明细。</li>
+            <li><b>脱敏：</b>姓名仅保留「姓 + *」，不含手机号、身份证号、住址等个人信息。</li>
+            <li><b>用途：</b>仅用于展示台账设计、数据清洗与跟进流程，不作为活动实际名单。</li>
+            <li><b>结果：</b>68 人清单 → 确认 61 人（89.7%）→ 现场签到 56 人（82.4%），签到率 = 签到 ÷ 清单人数。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const DATA = {"records": [{"no": 1, "name": "张*", "town": "六坝镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "C 候补关注", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 2, "name": "王*", "town": "永固镇", "cat": "社区服务", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 3, "name": "李*", "town": "永固镇", "cat": "企业实践", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 2, "status": "待补", "signed": "否", "group": "—"}, {"no": 4, "name": "赵*", "town": "民联镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 5, "name": "刘*", "town": "丰乐镇", "cat": "乡村振兴", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 6, "name": "陈*", "town": "民联镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 7, "name": "杨*", "town": "永固镇", "cat": "社区服务", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 8, "name": "黄*", "town": "民联镇", "cat": "乡村振兴", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 9, "name": "周*", "town": "洪水镇", "cat": "社区服务", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 10, "name": "吴*", "town": "三堡镇", "cat": "社区服务", "gap": "个人简历", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 11, "name": "徐*", "town": "三堡镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 12, "name": "孙*", "town": "南古镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "A 优先复核", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 13, "name": "马*", "town": "三堡镇", "cat": "社区服务", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 14, "name": "朱*", "town": "永固镇", "cat": "乡村振兴", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 15, "name": "胡*", "town": "洪水镇", "cat": "公益志愿", "gap": "证件照", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 16, "name": "郭*", "town": "洪水镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 17, "name": "何*", "town": "新天镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 18, "name": "高*", "town": "丰乐镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 19, "name": "林*", "town": "洪水镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 20, "name": "罗*", "town": "洪水镇", "cat": "企业实践", "gap": "身份证复印件", "lvl": "C 候补关注", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 21, "name": "张*", "town": "六坝镇", "cat": "社区服务", "gap": "个人简历", "lvl": "A 优先复核", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 22, "name": "王*", "town": "洪水镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 23, "name": "李*", "town": "南丰镇", "cat": "企业实践", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 24, "name": "赵*", "town": "南丰镇", "cat": "乡村振兴", "gap": "个人简历", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 25, "name": "刘*", "town": "三堡镇", "cat": "乡村振兴", "gap": "身份证复印件", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 26, "name": "陈*", "town": "民联镇", "cat": "乡村振兴", "gap": "身份证复印件", "lvl": "A 优先复核", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 27, "name": "杨*", "town": "新天镇", "cat": "企业实践", "gap": "身份证复印件", "lvl": "A 优先复核", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 28, "name": "黄*", "town": "三堡镇", "cat": "乡村振兴", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 29, "name": "周*", "town": "六坝镇", "cat": "社区服务", "gap": "个人简历", "lvl": "A 优先复核", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 30, "name": "吴*", "town": "丰乐镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 31, "name": "徐*", "town": "顺化镇", "cat": "乡村振兴", "gap": "报名表签字", "lvl": "C 候补关注", "follow": 1, "status": "放弃", "signed": "否", "group": "—"}, {"no": 32, "name": "孙*", "town": "新天镇", "cat": "政务实践", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 33, "name": "马*", "town": "南古镇", "cat": "社区服务", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 34, "name": "朱*", "town": "民联镇", "cat": "政务实践", "gap": "报名表签字", "lvl": "C 候补关注", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 35, "name": "胡*", "town": "南古镇", "cat": "社区服务", "gap": "个人简历", "lvl": "A 优先复核", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 36, "name": "郭*", "town": "丰乐镇", "cat": "政务实践", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 37, "name": "何*", "town": "丰乐镇", "cat": "乡村振兴", "gap": "个人简历", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 38, "name": "高*", "town": "丰乐镇", "cat": "乡村振兴", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 39, "name": "林*", "town": "顺化镇", "cat": "政务实践", "gap": "证件照", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 40, "name": "罗*", "town": "民联镇", "cat": "公益志愿", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 41, "name": "张*", "town": "六坝镇", "cat": "企业实践", "gap": "个人简历", "lvl": "C 候补关注", "follow": 1, "status": "待补", "signed": "否", "group": "—"}, {"no": 42, "name": "王*", "town": "南古镇", "cat": "社区服务", "gap": "身份证复印件", "lvl": "A 优先复核", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 43, "name": "李*", "town": "民联镇", "cat": "乡村振兴", "gap": "证件照", "lvl": "C 候补关注", "follow": 2, "status": "放弃", "signed": "否", "group": "—"}, {"no": 44, "name": "赵*", "town": "永固镇", "cat": "社区服务", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 45, "name": "刘*", "town": "六坝镇", "cat": "社区服务", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 46, "name": "陈*", "town": "新天镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "C 候补关注", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 47, "name": "杨*", "town": "洪水镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 48, "name": "黄*", "town": "南丰镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "A 优先复核", "follow": 2, "status": "待补", "signed": "否", "group": "—"}, {"no": 49, "name": "周*", "town": "永固镇", "cat": "政务实践", "gap": "证件照", "lvl": "C 候补关注", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 50, "name": "吴*", "town": "南丰镇", "cat": "社区服务", "gap": "证件照", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 51, "name": "徐*", "town": "新天镇", "cat": "社区服务", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 1, "status": "待补", "signed": "否", "group": "—"}, {"no": 52, "name": "孙*", "town": "顺化镇", "cat": "政务实践", "gap": "身份证复印件", "lvl": "C 候补关注", "follow": 2, "status": "放弃", "signed": "否", "group": "—"}, {"no": 53, "name": "马*", "town": "民联镇", "cat": "乡村振兴", "gap": "个人简历", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 54, "name": "朱*", "town": "永固镇", "cat": "公益志愿", "gap": "证件照", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 55, "name": "胡*", "town": "南丰镇", "cat": "社区服务", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 56, "name": "郭*", "town": "南古镇", "cat": "企业实践", "gap": "个人简历", "lvl": "C 候补关注", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 57, "name": "何*", "town": "三堡镇", "cat": "公益志愿", "gap": "报名表签字", "lvl": "C 候补关注", "follow": 4, "status": "已确认", "signed": "否", "group": "—"}, {"no": 58, "name": "高*", "town": "南古镇", "cat": "政务实践", "gap": "身份证复印件", "lvl": "A 优先复核", "follow": 2, "status": "已确认", "signed": "否", "group": "—"}, {"no": 59, "name": "林*", "town": "顺化镇", "cat": "政务实践", "gap": "身份证复印件", "lvl": "A 优先复核", "follow": 3, "status": "已确认", "signed": "否", "group": "—"}, {"no": 60, "name": "罗*", "town": "三堡镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "否", "group": "—"}, {"no": 61, "name": "张*", "town": "洪水镇", "cat": "乡村振兴", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "否", "group": "—"}, {"no": 62, "name": "王*", "town": "洪水镇", "cat": "社区服务", "gap": "学历/学籍证明", "lvl": "B 常规跟进", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}, {"no": 63, "name": "李*", "town": "新天镇", "cat": "乡村振兴", "gap": "学历/学籍证明", "lvl": "C 候补关注", "follow": 4, "status": "已确认", "signed": "是", "group": "第 3 组"}, {"no": 64, "name": "赵*", "town": "丰乐镇", "cat": "企业实践", "gap": "个人简历", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 4 组"}, {"no": 65, "name": "刘*", "town": "六坝镇", "cat": "政务实践", "gap": "学历/学籍证明", "lvl": "C 候补关注", "follow": 3, "status": "已确认", "signed": "是", "group": "第 5 组"}, {"no": 66, "name": "陈*", "town": "顺化镇", "cat": "政务实践", "gap": "报名表签字", "lvl": "B 常规跟进", "follow": 4, "status": "已确认", "signed": "是", "group": "第 6 组"}, {"no": 67, "name": "杨*", "town": "六坝镇", "cat": "企业实践", "gap": "身份证复印件", "lvl": "B 常规跟进", "follow": 2, "status": "已确认", "signed": "是", "group": "第 1 组"}, {"no": 68, "name": "黄*", "town": "顺化镇", "cat": "政务实践", "gap": "个人简历", "lvl": "C 候补关注", "follow": 3, "status": "已确认", "signed": "是", "group": "第 2 组"}]};
+  const RECS = DATA.records;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const pct = (a,b) => (!b) ? '—' : (a/b*100).toFixed(1) + '%';
+
+  function go(v){ $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v)); $$('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v)); try{history.replaceState(null,'','#'+v);}catch(e){} }
+  $$('#tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+  if(location.hash){ const hv=location.hash.slice(1); if(document.getElementById('view-'+hv)) go(hv); }
+
+  const N=RECS.length;
+  const confirmed=RECS.filter(r=>r.status==='已确认').length;
+  const signed=RECS.filter(r=>r.signed==='是').length;
+  const avgF=(RECS.reduce((s,r)=>s+r.follow,0)/N).toFixed(2);
+
+  $('#kpis').innerHTML=`
+    <div class="kpi"><span class="k-l">初审报名材料</span><div class="k-v am">212<small>份 · 去重后 198</small></div><span class="k-s">剔除 14 份重复报名（同一手机号）</span></div>
+    <div class="kpi p"><span class="k-l">待补充清单</span><div class="k-v pk">68<small>人 · 34.3% 需补材料</small></div><span class="k-s">5 类材料缺口 · 分 A / B / C 三级</span></div>
+    <div class="kpi g"><span class="k-l">确认参加</span><div class="k-v gr">${confirmed}<small>人 · ${pct(confirmed,N)}</small></div><span class="k-s">待补 4 · 放弃 3</span></div>
+    <div class="kpi b"><span class="k-l">现场签到</span><div class="k-v bl">${signed}<small>人 · ${pct(signed,N)}</small></div><span class="k-s">已分 6 组 · 签到率 82.4%</span></div>
+    <div class="kpi"><span class="k-l">人均跟进次数</span><div class="k-v am">${avgF}<small>次 / 人</small></div><span class="k-s">累计 ${RECS.reduce((s,r)=>s+r.follow,0)} 次电话 / 微信跟进</span></div>`;
+
+  /* funnel */
+  (function(){
+    const steps=[
+      {l:'初审材料', v:212, c:'linear-gradient(90deg,#F0A13C,#9a6420)'},
+      {l:'去重后有效', v:198, c:'linear-gradient(90deg,#F0A13C,#8a5a1c)'},
+      {l:'待补充清单', v:68, c:'linear-gradient(90deg,#FF5A78,#8f3345)'},
+      {l:'确认参加', v:confirmed, c:'linear-gradient(90deg,#4FC08D,#2a7357)'},
+      {l:'现场签到', v:signed, c:'linear-gradient(90deg,#5B8DEF,#31529e)'}
+    ];
+    const notes=['↓ 剔除 14 份重复报名（同一手机号保留最新）','↓ 其余 130 份材料齐全；68 人进入待补充清单（34.3%）','↓ 待补 4 人 · 放弃 3 人','↓ 现场未到 5 人（确认 → 签到 91.8%）'];
+    $('#funnel').innerHTML=steps.map((s,i)=>`
+      <div class="fn-row"><span class="l">${s.l}</span><div class="bar" style="width:${Math.max(s.v/212*100,16).toFixed(1)}%;background:${s.c}">${s.v}</div><span class="p">${i?pct(s.v,steps[i-1].v):'基数'}</span></div>
+      ${i<steps.length-1?`<div class="fn-gap">${notes[i]}</div>`:''}`).join('');
+  })();
+
+  /* gap bars + town bars */
+  (function(){
+    const gaps=[...new Set(RECS.map(r=>r.gap))].map(g=>({k:g, n:RECS.filter(r=>r.gap===g).length})).sort((a,b)=>b.n-a.n);
+    const mx=Math.max(...gaps.map(g=>g.n));
+    $('#gapBars').innerHTML=gaps.map(g=>`<div class="hb"><span class="n">${g.k}</span><div class="bg"><div style="width:${g.n/mx*100}%"></div></div><span class="v">${g.n} 人 · ${pct(g.n,N)}</span></div>`).join('');
+    const towns=[...new Set(RECS.map(r=>r.town))].map(t=>({k:t, n:RECS.filter(r=>r.town===t).length})).sort((a,b)=>b.n-a.n);
+    const mx2=Math.max(...towns.map(t=>t.n));
+    $('#townBars').innerHTML=towns.slice(0,10).map(t=>`<div class="hb"><span class="n">${t.k}</span><div class="bg"><div style="width:${t.n/mx2*100}%"></div></div><span class="v">${t.n} 人</span></div>`).join('');
+  })();
+
+  /* findings */
+  (function(){
+    const lv={A:0,B:0,C:0}; RECS.forEach(r=>{ lv[r.lvl[0]]++; });
+    $('#findings').innerHTML=`
+      <li><b>01</b><div><em>先清洗再审核</em>：212 份材料里剔除 14 份重复报名（6.6%），有效 198 份，避免重复跟进与名额重复统计。</div></li>
+      <li><b>02</b><div><em>缺口集中</em>：学历 / 学籍证明（22 人 · 32.4%）和身份证复印件（15 人）合计占 54.4%，应在下次报名模板里设为<strong>必填上传项</strong>。</div></li>
+      <li><b>03</b><div><em>跟进有效</em>：68 人清单人均跟进 <span class="hi">${avgF}</span> 次，61 人确认（89.7%）；待补 4 人 + 放弃 3 人需在截止前二次提醒。</div></li>
+      <li><b>04</b><div><em>签到转化</em>：确认 61 人 → 签到 56 人（91.8%），未到 5 人；按乡镇分 6 组签到，现场秩序明显更快。</div></li>`;
+  })();
+
+  /* level split */
+  (function(){
+    const lv={A:0,B:0,C:0}; RECS.forEach(r=>{ lv[r.lvl[0]]++; });
+    const rows=[
+      {n:'A 优先复核', v:lv.A, c:'#FF5A78'},
+      {n:'B 常规跟进', v:lv.B, c:'#5B8DEF'},
+      {n:'C 候补关注', v:lv.C, c:'#6B7889'}
+    ];
+    const mx=Math.max(...rows.map(r=>r.v));
+    $('#lvSplit').innerHTML=rows.map(r=>`<div class="lv-row"><span class="nm">${r.n}</span><div class="bar"><div style="width:${r.v/mx*100}%;background:${r.c}"></div></div><span class="v">${r.v} 人 · ${pct(r.v,N)}</span></div>`).join('')+
+      `<div class="note" style="margin-top:2px">A 级 18 人优先补齐优先确认（确认率最高）；C 级 14 人候补，名额空缺时按顺序递补。</div>`;
+  })();
+
+  /* ledger */
+  const HEAD=[
+    {k:'no',t:'序号',s:'A',num:true},{k:'name',t:'姓名',s:'B',num:false},{k:'town',t:'乡镇',s:'C',num:false},
+    {k:'cat',t:'报名类别',s:'D',num:false},{k:'gap',t:'材料缺口',s:'E',num:false},{k:'lvl',t:'分级',s:'F',num:false},
+    {k:'follow',t:'跟进',s:'G',num:true},{k:'status',t:'状态',s:'H',num:false},{k:'signed',t:'签到',s:'I',num:false},{k:'group',t:'分组',s:'J',num:false}
+  ];
+  let sortKey='no', sortDir=1;
+  [...new Set(RECS.map(r=>r.town))].forEach(t=>$('#fT').insertAdjacentHTML('beforeend',`<option value="${t}">${t}</option>`));
+  [...new Set(RECS.map(r=>r.gap))].forEach(g=>$('#fG').insertAdjacentHTML('beforeend',`<option value="${g}">${g}</option>`));
+  ['已确认','待补','放弃'].forEach(s=>$('#fS').insertAdjacentHTML('beforeend',`<option value="${s}">${s}</option>`));
+  function filtered(){
+    const t=$('#fT').value, g=$('#fG').value, st=$('#fS').value, q=$('#q').value.trim().toLowerCase();
+    return RECS.filter(r=> (!t||r.town===t)&&(!g||r.gap===g)&&(!st||r.status===st)&&(!q||(r.name+r.cat+r.lvl+r.gap+r.town).toLowerCase().includes(q))).sort((a,b)=>{
+      const va=a[sortKey], vb=b[sortKey];
+      return typeof va==='number' ? (va-vb)*sortDir : String(va).localeCompare(String(vb))*sortDir;
+    });
+  }
+  function renderHead(){
+    $('#ledHead').innerHTML=HEAD.map(h=>`<th class="${h.num?'num':''} ${sortKey===h.k?'sorted':''}" data-k="${h.k}">${h.t} ${sortKey===h.k?(sortDir<0?'↓':'↑'):''}<i>${h.s}</i></th>`).join('');
+    $$('#ledHead th').forEach(th=>th.addEventListener('click',()=>{
+      const k=th.dataset.k; if(sortKey===k) sortDir=-sortDir; else { sortKey=k; sortDir=(['no','name','town','cat','gap','lvl','follow','status','signed','group'].includes(k))?1:-1; }
+      renderTable();
+    }));
+  }
+  function renderTable(){
+    const rows=filtered(); renderHead();
+    $('#ledBody').innerHTML=rows.map(r=>`<tr>
+      <td class="num">${r.no}</td><td>${r.name}</td><td>${r.town}</td><td>${r.cat}</td><td>${r.gap}</td>
+      <td><span class="pill ${r.lvl[0]==='A'?'a':r.lvl[0]==='B'?'b':'c'}">${r.lvl}</span></td>
+      <td class="num">${r.follow}</td>
+      <td><span class="pill ${r.status==='已确认'?'ok':r.status==='待补'?'wait':'drop'}">${r.status}</span></td>
+      <td>${r.signed}</td><td>${r.group}</td></tr>`).join('');
+    const sum=rows.reduce((o,r)=>({f:o.f+r.follow, c:o.c+(r.status==='已确认'?1:0), s:o.s+(r.signed==='是'?1:0)}),{f:0,c:0,s:0});
+    $('#ledFoot').innerHTML=`<tr><td colspan="6">合计 · ${rows.length} 人</td><td class="num">${sum.f} 次（均 ${rows.length?(sum.f/rows.length).toFixed(2):'—'}）</td><td colspan="4">已确认 ${sum.c} · 签到 ${sum.s}</td></tr>`;
+    $('#cnt').textContent=`显示 ${rows.length} / ${N} 人`;
+  }
+  ['#fT','#fG','#fS'].forEach(s=>$(s).addEventListener('change',renderTable));
+  $('#q').addEventListener('input',renderTable);
+  $('#resetBtn').addEventListener('click',()=>{ $('#fT').value=''; $('#fG').value=''; $('#fS').value=''; $('#q').value=''; sortKey='no'; sortDir=1; renderTable(); });
+  renderTable();
+
+  /* pivot */
+  let pvDim='town';
+  function agg(keyFn){
+    const map=new Map();
+    RECS.forEach(r=>{
+      const k=keyFn(r);
+      if(!map.has(k)) map.set(k,{k,n:0,c:0,s:0,f:0});
+      const o=map.get(k); o.n++; o.c+=(r.status==='已确认'?1:0); o.s+=(r.signed==='是'?1:0); o.f+=r.follow;
+    });
+    return [...map.values()].sort((a,b)=>b.n-a.n);
+  }
+  function renderPivot(){
+    let rows,label;
+    if(pvDim==='town'){ rows=agg(r=>r.town); label='行：乡镇'; }
+    else if(pvDim==='cat'){ rows=agg(r=>r.cat); label='行：报名类别'; }
+    else { rows=agg(r=>r.gap); label='行：材料缺口'; }
+    $('#pvTitle').textContent=label;
+    const t=rows.reduce((o,r)=>({n:o.n+r.n,c:o.c+r.c,s:o.s+r.s,f:o.f+r.f}),{n:0,c:0,s:0,f:0});
+    $('#pvTbl').innerHTML=`<thead><tr><th style="text-align:left">${label.slice(2)}</th><th>人数</th><th>已确认</th><th>确认率</th><th>签到</th><th>签到率</th><th>跟进次数</th><th>人均跟进</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td>${r.k}</td><td>${r.n}</td><td>${r.c}</td><td class="hl">${pct(r.c,r.n)}</td><td>${r.s}</td><td>${pct(r.s,r.n)}</td><td>${r.f}</td><td>${(r.f/r.n).toFixed(1)}</td></tr>`).join('')}
+      <tr class="total"><td>合计</td><td>${t.n}</td><td>${t.c}</td><td>${pct(t.c,t.n)}</td><td>${t.s}</td><td>${pct(t.s,t.n)}</td><td>${t.f}</td><td>${(t.f/t.n).toFixed(2)}</td></tr></tbody>`;
+    // cross: lvl × status
+    const lvs=['A 优先复核','B 常规跟进','C 候补关注'], sts=['已确认','待补','放弃'];
+    const mx={}; RECS.forEach(r=>{ const k=r.lvl+'|'+r.status; mx[k]=(mx[k]||0)+1; });
+    const maxv=Math.max(...Object.values(mx),1);
+    $('#crossWrap').innerHTML=`<table class="matrix"><tr><th></th>${sts.map(s=>`<th>${s}</th>`).join('')}<th>合计</th></tr>
+      ${lvs.map(l=>`<tr><th class="rw">${l}</th>${sts.map(s=>{const v=mx[l+'|'+s]||0; const al=(0.12+0.62*v/maxv).toFixed(2); return `<td style="background:rgba(240,161,60,${v?al:0.03});color:${v?'#E8EDF3':'#4a5665'}">${v||'—'}</td>`;}).join('')}<td style="background:#151B23;color:var(--accent)">${RECS.filter(r=>r.lvl===l).length}</td></tr>`).join('')}
+      <tr><th class="rw">合计</th>${sts.map(s=>`<td style="background:#151B23;color:var(--accent)">${RECS.filter(r=>r.status===s).length}</td>`).join('')}<td style="background:#151B23;color:var(--accent)">${N}</td></tr></table>`;
+  }
+  $$('#pvSeg button').forEach(b=>b.addEventListener('click',()=>{ pvDim=b.dataset.dim; $$('#pvSeg button').forEach(x=>x.classList.toggle('on',x===b)); renderPivot(); }));
+  renderPivot();
+
+  /* copy */
+  $$('.copy-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    const txt=$('#'+btn.dataset.copy).innerText;
+    const done=()=>{const old=btn.textContent; btn.textContent='已复制'; setTimeout(()=>{btn.textContent=old;},1500);};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,done);
+    else { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done(); }
+  }));
+})();
+</script>
+</body>
+</html>
